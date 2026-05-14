@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Choose Mode{% endblock %}
+
+{% block nav_extra %}
+<div class="nav-meta">
+    <span class="badge badge-file">📄 {{ doc_filename }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="mode-hero">
+    <h2>Choose Extraction Mode</h2>
+    <p class="subtitle">How would you like to extract data from this PDF?</p>
+
+    <div class="mode-cards">
+        <a href="/extract/{{ session_id }}" class="mode-card">
+            <span class="mode-card-icon">📏</span>
+            <h3>Column Extraction</h3>
+            <p>Draw boxes to extract one column at a time. Best for selecting specific fields.</p>
+            <ul>
+                <li>Draw box on each column</li>
+                <li>Merge, split, edit values</li>
+                <li>Dual column alignment</li>
+            </ul>
+        </a>
+
+        <a href="/extract-page/{{ session_id }}" class="mode-card mode-card-accent">
+            <span class="mode-card-icon">📄</span>
+            <h3>Page Extraction</h3>
+            <p>Draw a box around the table area to extract all columns at once.</p>
+            <ul>
+                <li>Extract full table structure</li>
+                <li>Edit in full-screen editor</li>
+                <li>Map columns to JSON fields</li>
+            </ul>
+        </a>
+    </div>
+</div>
+{% endblock %}

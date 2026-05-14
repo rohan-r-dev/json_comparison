@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Page Extract{% endblock %}
+
+{% block nav_extra %}
+<div class="nav-meta">
+    <span class="badge" style="background:rgba(168,85,247,0.15);color:#a855f7;border:1px solid rgba(168,85,247,0.3)">📄 Page Mode</span>
+    <span class="badge badge-file">📄 {{ doc_filename }}</span>
+    <a href="/choose-mode/{{ session_id }}" class="badge badge-action">← Change Mode</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-extract-layout">
+    <div class="pe-main">
+        <div class="pe-controls">
+            <div class="mode-switch">
+                <span class="mode-label" id="colModeLabel">Column</span>
+                <label class="switch"><input type="checkbox" id="modeToggle" checked /><span class="slider"></span></label>
+                <span class="mode-label active" id="pageModeLabel">Page</span>
+            </div>
+            <span class="separator">|</span>
+            <button class="btn-nav" id="pePrev" disabled>←</button>
+            <span id="pePageInd">Page 1 / {{ page_count }}</span>
+            <button class="btn-nav" id="peNext" {{ 'disabled' if page_count <= 1 else '' }}>→</button>
+            <span class="separator">|</span>
+            <button class="btn-icon" id="peZoomOut">−</button>
+            <span id="peZoomLabel" class="zoom-level">100%</span>
+            <button class="btn-icon" id="peZoomIn">+</button>
+            <button class="btn-icon btn-rotate" id="peRotCCW" title="Rotate CCW">↺</button>
+            <span class="rotation-label" id="peRotLabel">0°</span>
+            <button class="btn-icon btn-rotate" id="peRotCW" title="Rotate CW">↻</button>
+            <span class="separator">|</span>
+            <span class="separator">|</span>
+            <span class="pe-hint" id="peHint">Draw a box around the table</span>
+            <span class="separator">|</span>
+            <button class="btn-primary" id="peCompareBtn" disabled>✅ Compare</button>
+            <button class="btn-small" style="background:rgba(234,179,8,0.12);color:#eab308;border-color:rgba(234,179,8,0.3)" id="peHeaderBtn">📋 Set Headers</button>
+            <button class="btn-small btn-merge" id="peEditBtn" disabled>✏️ Edit</button>
+        </div>
+
+        <div class="pe-content">
+            <!-- PDF viewer -->
+            <div class="pe-pdf-area">
+                <div class="pe-pdf-viewport" id="pePdfViewport">
+                    <div class="pe-canvas-wrapper" id="peCanvasWrapper">
+                        <canvas id="pePdfCanvas"></canvas>
+                        <canvas id="peDrawCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ★ Right panel: Column headers reference -->
+            <div class="pe-header-panel" id="peHeaderPanel">
+                <div class="pe-hp-title">
+                    <strong>Column Headers</strong>
+                    <button class="btn-small" id="peEditHeaders" style="font-size:0.7rem">✏️</button>
+                </div>
+                <div class="pe-hp-list" id="peHeaderList">
+                    <p style="color:var(--text-muted);font-size:0.8rem">Click "Set Headers" to capture</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom: table preview -->
+    <div class="pe-bottom" id="peBottom" style="display:none">
+        <div class="pe-status" id="peStatus"></div>
+        <div class="pe-table-scroll" id="peTableScroll"></div>
+    </div>
+</section>
+
+<!-- Header Edit Modal -->
+<div class="pe-header-modal" id="peHeaderModal" style="display:none">
+    <div class="pe-hm-card">
+        <div class="pe-hm-title">📋 Edit Column Headers</div>
+        <div class="pe-hm-hint">Drag to reorder • Click to edit • Right-click to delete</div>
+        <div class="pe-hm-list" id="peHmList"></div>
+        <div class="pe-hm-actions">
+            <button class="btn-small btn-insert" id="peHmAdd">➕ Add Column</button>
+            <div>
+                <button class="btn-small" id="peHmCancel">Cancel</button>
+                <button class="btn-primary" id="peHmApply">✅ Apply Headers</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Full-screen editor (keep existing) -->
+<div class="pe-editor-overlay" id="peEditorOverlay" style="display:none">
+    <!-- ... keep existing editor ... -->
+</div>
+
+<!-- Compare modal (keep existing) -->
+<div class="pe-compare-overlay" id="peCompareOverlay" style="display:none">
+    <!-- ... keep existing compare ... -->
+</div>
+
+<script>
+    var SID = "{{ session_id }}";
+    var PAGE_COUNT = {{ page_count }};
+</script>
+<script>
+document.getElementById('modeToggle').onchange = function() {
+    if (!this.checked) window.location.href = '/extract/' + SID;
+};
+</script>
+<script src="{{ url_for('static', filename='js/extract_page.js') }}"></script>
+{% endblock %}
