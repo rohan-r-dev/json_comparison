@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Extract — Excel ↔ JSON{% endblock %}
+
+{% block nav_extra %}
+<div class="nav-meta">
+    <span class="badge badge-bill">{{ bill_type | title }} Bill</span>
+    <span class="badge badge-file">📊 {{ doc_filename }}</span>
+    <span class="badge badge-file">🗂️ {{ json_filename }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="excel-extract-layout">
+
+    <!-- LEFT PANEL: JSON + Extracted (15-20%) -->
+    <div class="panel ex-panel-left" id="exLeftPanel">
+
+        <div class="panel-section">
+            <h3>1. Select JSON Column</h3>
+            <select id="jsonColSelect" class="column-select">
+                <option value="">— Choose —</option>
+            </select>
+        </div>
+
+        <div class="panel-section" id="jsonPreviewSection" style="display:none">
+            <h3 id="jsonColTitle">JSON Column</h3>
+            <div class="json-count" id="jsonCount"></div>
+            <div class="column-preview" id="jsonPreview"></div>
+        </div>
+
+        <div class="panel-section" id="extractedSection" style="display:none">
+            <div class="extracted-header">
+                <h3>3. Extracted from Excel</h3>
+                <button class="btn-small btn-danger" id="clearAllBtn" title="Clear">🗑️</button>
+            </div>
+
+            <div class="merge-toolbar" id="mergeToolbar" style="display:none">
+                <button class="btn-small btn-merge" id="autoMergeBtn" title="Auto-merge to match JSON">🔗 Auto</button>
+                <button class="btn-small btn-merge-n" id="mergeNBtn" disabled title="Merge every N rows">🔢 Merge N</button>
+                <button class="btn-small" id="mergeSelectedBtn" disabled>↕ Merge</button>
+                <button class="btn-small btn-split-sel" id="splitSelectedBtn" disabled>✂️ Split</button>
+                <button class="btn-small btn-danger" id="deleteSelectedBtn" disabled>🗑️ Delete</button>
+                <button class="btn-small btn-insert" id="insertEmptyBtn" title="Insert empty rows">➕ Insert Empty</button>
+                <button class="btn-small" id="inheritBtn" disabled>↓ Fill</button>
+                <button class="btn-small" id="undoMergeBtn" style="display:none">↩ Reset</button>
+            </div>
+
+            <div class="extracted-list" id="extractedList"></div>
+            <div class="extracted-count" id="extractedCount"></div>
+        </div>
+
+        <div class="panel-section" id="compareSection" style="display:none">
+            <button class="btn-primary btn-compare" id="compareBtn">
+                ✅ Compare
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: Excel Table (80-85%) -->
+    <div class="panel ex-panel-right" id="exRightPanel">
+        <div class="panel-header">
+            <h3>2. Click cells in Excel to extract values</h3>
+            <div class="panel-controls">
+                <span class="sel-hint">Click cell • Shift+click range • Ctrl+click multi</span>
+                <button class="btn-small" id="clearSelBtn">✖ Clear Selection</button>
+            </div>
+        </div>
+        <div class="excel-table-viewport" id="excelViewport">
+            <div class="excel-loading" id="excelLoading">
+                <div class="spinner"></div>
+                <p>Loading Excel data…</p>
+            </div>
+            <table class="excel-table" id="excelTable" style="display:none">
+                <thead id="excelHead"></thead>
+                <tbody id="excelBody"></tbody>
+            </table>
+        </div>
+        <div class="excel-status-bar" id="excelStatusBar">
+            <span id="excelInfo">Loading…</span>
+            <span id="selectionInfo"></span>
+        </div>
+    </div>
+
+</section>
+
+<script>
+    const SID = "{{ session_id }}";
+</script>
+<script src="{{ url_for('static', filename='js/extract_excel.js') }}"></script>
+{% endblock %}

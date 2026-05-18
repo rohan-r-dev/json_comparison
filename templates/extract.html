@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}Extract — PDF ↔ JSON{% endblock %}
+
+{% block nav_extra %}
+<div class="nav-meta">
+    <span class="badge badge-bill">{{ bill_type | title }} Bill</span>
+    <span class="badge" style="background:rgba(96,165,250,0.15);color:#60a5fa;border:1px solid rgba(96,165,250,0.3)">
+        {{ '💻 Digital' if pdf_type == 'digital' else '📷 Scanned' }}
+    </span>
+    <span class="badge badge-file">📄 {{ pdf_filename }}</span>
+    <span class="badge badge-file">🗂️ {{ json_filename }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="extract-layout">
+
+    <!-- LEFT PANEL -->
+    <div class="panel panel-left" id="panelLeft">
+        <div class="panel-section">
+            <h3>1. Select Column</h3>
+            <select id="columnSelect" class="column-select">
+                <option value="">— Choose —</option>
+            </select>
+        </div>
+
+        <div class="panel-section" id="columnPreviewSection" style="display:none">
+            <h3 id="colPreviewTitle">JSON Column</h3>
+            <div class="json-count" id="jsonCount"></div>
+            <div class="column-preview" id="columnPreview"></div>
+        </div>
+
+        <div class="panel-section" id="extractedSection" style="display:none">
+            <div class="extracted-header">
+                <h3>3. Extracted Data (OCR)</h3>
+                <button class="btn-small btn-danger" id="clearAllBtn" title="Clear all">🗑️</button>
+            </div>
+
+            <!-- ALL toolbar buttons with correct IDs -->
+            <div class="merge-toolbar" id="mergeToolbar" style="display:none">
+                <button class="btn-small btn-merge-n" id="mergeNBtn" disabled>🔢 N</button>
+                <button class="btn-small" id="mergeSelectedBtn" disabled>↕ Merge</button>
+                <button class="btn-small btn-split-sel" id="splitSelectedBtn" disabled>✂️ Split</button>
+                <button class="btn-small btn-danger" id="deleteSelectedBtn" disabled>🗑️ Del</button>
+                <button class="btn-small btn-insert" id="insertEmptyBtn">➕ Empty</button>
+                <button class="btn-small" id="inheritBtn" disabled>↓ Fill</button>
+                <button class="btn-small" id="undoMergeBtn" style="display:none">↩</button>
+            </div>
+
+            <div class="extracted-list" id="extractedList"></div>
+            <div class="extracted-count" id="extractedCount"></div>
+        </div>
+
+        <div class="panel-section" id="compareSection" style="display:none">
+            <button class="btn-primary btn-compare" id="compareBtn">✅ Compare</button>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL: PDF -->
+    <div class="panel panel-right" id="panelRight">
+        <div class="panel-header">
+            <h3>2. Draw box to extract</h3>
+            <div class="panel-controls">
+                <div class="mode-switch">
+                    <span class="mode-label active" id="colModeLabel">Column</span>
+                    <label class="switch">
+                        <input type="checkbox" id="modeToggle" />
+                        <span class="slider"></span>
+                    </label>
+                    <span class="mode-label" id="pageModeLabel">Page</span>
+                </div>
+                <span class="separator">|</span>
+                <button class="btn-icon btn-rotate" id="rotateCCW" title="Rotate CCW">↺</button>
+                <span class="rotation-label" id="rotationLabel">0°</span>
+                <button class="btn-icon btn-rotate" id="rotateCW" title="Rotate CW">↻</button>
+                <span class="separator">|</span>
+                <button class="btn-nav" id="prevPage" disabled>←</button>
+                <span id="pageIndicator">Page 1 / {{ page_count }}</span>
+                <button class="btn-nav" id="nextPage" {{ 'disabled' if page_count <= 1 else '' }}>→</button>
+                <span class="separator">|</span>
+                <button class="btn-icon" id="zoomOut">−</button>
+                <span id="zoomLabel" class="zoom-level">100%</span>
+                <button class="btn-icon" id="zoomIn">+</button>
+                <button class="btn-icon" id="fitBtn" title="Fit">↔</button>
+            </div>
+        </div>
+
+        <div class="pdf-viewport" id="pdfViewport">
+            <canvas id="pdfCanvas"></canvas>
+            <canvas id="drawCanvas"></canvas>
+        </div>
+
+        <!-- Draw toolbar WITH dual column button -->
+        <div class="draw-toolbar">
+            <span class="draw-status" id="drawStatus">Select a column, then draw a box</span>
+            <button class="btn-small btn-dual" id="dualColBtn" title="Dual column extract">📐 Dual</button>
+            <button class="btn-small" id="extractBtn" disabled>🔍 Extract</button>
+            <button class="btn-small" id="clearBoxBtn" disabled>✖ Clear</button>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('modeToggle').onchange = function() {
+    if (this.checked) {
+        window.location.href = '/extract-page/' + SID;
+    }
+};
+</script>
+
+<script>
+    var SID = "{{ session_id }}";
+    var PAGE_COUNT = {{ page_count }};
+</script>
+<script src="{{ url_for('static', filename='js/extract.js') }}"></script>
+{% endblock %}

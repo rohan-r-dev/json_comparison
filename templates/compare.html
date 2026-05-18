@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Compare — {{ pdf_filename }}{% endblock %}
+
+{% block nav_extra %}
+<div class="nav-meta">
+    <span class="badge badge-file">{{ '📊' if doc_type == 'excel' else '📄' }} {{ pdf_filename }}</span>
+    <a href="#" class="badge badge-action" id="backBtn" data-url="{{ back_url }}">← Back to Extract</a>
+    <a href="#" class="badge badge-action" id="remapBtn" style="background:rgba(168,85,247,0.15);color:#a855f7;border:1px solid rgba(168,85,247,0.3)">🔄 Change Column</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="loading-screen" id="loadingScreen">
+    <div class="spinner"></div><p>Running comparison…</p>
+</div>
+
+<section class="summary-strip" id="summaryStrip" style="display:none">
+    <div class="summary-item"><span class="sum-label">Column</span><span class="sum-value sum-col-name" id="sumCol">—</span></div>
+    <div class="summary-item match"><span class="sum-label">Matches</span><span class="sum-value" id="sumMatch">—</span></div>
+    <div class="summary-item mismatch"><span class="sum-label">Mismatches</span><span class="sum-value" id="sumMis">—</span></div>
+    <div class="summary-item"><span class="sum-label">Total</span><span class="sum-value" id="sumTotal">—</span></div>
+</section>
+
+<section class="compare-layout" id="compareLayout" style="display:none">
+    <div class="panel panel-table-cmp" id="panelTableCmp" style="{{ 'flex: 1 !important;' if doc_type == 'excel' else '' }}">
+        <div class="panel-header">
+            <h3>📊 Comparison Results</h3>
+            <div class="panel-controls">
+                <label class="toggle-label">
+                    <input type="checkbox" id="mismatchOnly" /> Mismatches only
+                </label>
+                <button class="btn-small" id="exportCsvBtn" title="Export mismatches CSV">📥 Export</button>
+            </div>
+        </div>
+        <div class="table-viewport">
+            <table class="compare-table" id="cmpTable">
+                <thead><tr>
+                    <th>#</th>
+                    <th>Status</th>
+                    <th>JSON Value</th>
+                    <th id="ocrColHeader">PDF (OCR)</th>
+                    <th>Ext Page</th>
+                    <th id="srcRowHeader">JSON Pg</th>
+                </tr></thead>
+                <tbody id="cmpBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if doc_type != 'excel' %}
+    <div class="resizer" id="resizer"></div>
+
+    <div class="panel panel-pdf-cmp">
+        <div class="panel-header">
+            <h3>📄 PDF Highlights</h3>
+            <div class="panel-controls">
+                <!-- ★ Rotation controls -->
+                <button class="btn-icon btn-rotate" id="cmpRotateCCW" title="Rotate CCW">↺</button>
+                <span class="rotation-label" id="cmpRotLabel">0°</span>
+                <button class="btn-icon btn-rotate" id="cmpRotateCW" title="Rotate CW">↻</button>
+                <span class="separator">|</span>
+                <!-- Page nav -->
+                <button class="btn-nav" id="cmpPrev" disabled>←</button>
+                <span id="cmpPageInd">Page 1 / {{ page_count }}</span>
+                <button class="btn-nav" id="cmpNext" {{ 'disabled' if page_count <= 1 else '' }}>→</button>
+                <span class="separator">|</span>
+                <!-- Zoom -->
+                <button class="btn-icon" id="cmpZoomOut">−</button>
+                <span id="cmpZoomLabel" class="zoom-level">Fit</span>
+                <button class="btn-icon" id="cmpZoomIn">+</button>
+                <button class="btn-icon" id="cmpFit" title="Fit width">↔</button>
+            </div>
+        </div>
+        <div class="pdf-viewport" id="cmpPdfViewport">
+            <canvas id="cmpPdfCanvas"></canvas>
+            <canvas id="cmpHlCanvas"></canvas>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<script>
+    const SID = "{{ session_id }}";
+    const PAGE_COUNT = {{ page_count }};
+    const DOC_TYPE = "{{ doc_type }}";
+</script>
+<script src="{{ url_for('static', filename='js/compare.js') }}"></script>
+{% endblock %}

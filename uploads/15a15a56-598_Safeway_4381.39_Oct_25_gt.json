@@ -1,0 +1,45 @@
+{
+    "CarrierStatement": {
+        "AccountingDate": "",
+        "InsuranceTypeCode": "",
+        "CarrierName": "Intact Insurance",
+        "EffectiveDate": "January 2026",
+        "StatementDetails": [
+            {
+                "ContractNumber": "1816829",
+                "CommissionAmount": " $859.80",
+                "CommissionRate": "15%",
+                "GrossAmount": "$5,732.00",
+                "ItemNumber": "",
+                "PageNumber": "1",
+                "LineOfBusinessCode": "Cargo",
+                "NameOf": "DOWNEAST CONCEPTS, INC., PALMER PERFETTI REALTY LLC",
+                "NPNCode": "",
+                "PolicyEffectiveDate": "12/01/2025",
+                "PolicyExpirationDate": "",
+                "PolicyNumber": "JC50181",
+                "SubPolicyNumber": "",
+                "PlanTypeCode": "",
+                "SecondaryPolicyDate": "",
+                "TransactionEffectiveDate": "01/13/2026",
+                "TransactionTypeCode": "Payment",
+                "CommissionRateUnits": "",
+                "CommissionRatePerUnit": "",
+                "CorporateEntityName": "",
+                "CommissionSplitPercentage": ""
+            }
+        ]
+    },
+    "DirectBillSummary": {
+        "TotalCommissionAmount": "$859.80",
+        "TotalGrossAmount": "$5,732.00",
+        "DepositAmount": "",
+        "TotalNumberOfItems": ""
+    },
+    "EffectiveDate": "",
+    "LineOfBusinessRoutingCode": "",
+    "MessageSequenceNumber": "",
+    "OriginationAddress": "",
+    "Schema": "",
+    "TransactionSequenceNumber": ""
+}
